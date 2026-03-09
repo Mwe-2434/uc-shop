@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+
+<meta charset="UTF-8">
+<title>متجر شحن UC</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+}
+
+.header{
+margin-top:20px;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+}
+
+.price{
+color:#facc15;
+font-size:18px;
+}
+
+.stock{
+color:#38bdf8;
+margin-top:5px;
+}
+
+button{
+background:#22c55e;
+border:none;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+margin-top:10px;
+}
+
+input{
+padding:10px;
+border:none;
+border-radius:8px;
+margin-top:10px;
+width:220px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<img src="uc.png" width="200">
+</div>
+
+<h1>متجر شحن PUBG UC</h1>
+
+<input id="player" placeholder="ادخل ID اللاعب">
+
+<div class="products" id="products"></div>
+
+<script>
+
+let products=JSON.parse(localStorage.getItem("products"))
+
+if(!products){
+
+products=[
+
+{name:"30 UC +2",price:0.44,stock:100},
+{name:"60 UC +4",price:0.89,stock:100},
+{name:"300 UC +43",price:4.49,stock:100},
+{name:"600 UC +96",price:8.99,stock:100},
+{name:"1500 UC +390",price:22.49,stock:100},
+{name:"3000 UC +1030",price:44.99,stock:100}
+
+]
+
+localStorage.setItem("products",JSON.stringify(products))
+
+}
+
+let div=document.getElementById("products")
+
+function loadProducts(){
+
+div.innerHTML=""
+
+products.forEach((p,i)=>{
+
+div.innerHTML+=`
+
+<div class="card">
+
+<h3>${p.name}</h3>
+
+<div class="price">${p.price} €</div>
+
+<div class="stock">
+الكمية المتبقية: ${p.stock}
+</div>
+
+<button onclick="buy(${i})">
+شراء
+</button>
+
+</div>
+
+`
+
+})
+
+}
+
+function buy(i){
+
+let player=document.getElementById("player").value
+
+if(player==""){
+
+alert("اكتب ID اللاعب")
+return
+
+}
+
+let idPattern=/^5\d{7,11}$/
+
+if(!idPattern.test(player)){
+
+alert("ID اللاعب غير صحيح")
+
+return
+
+}
+
+if(products[i].stock<=0){
+
+alert("نفذت الكمية")
+return
+
+}
+
+products[i].stock--
+
+localStorage.setItem("products",JSON.stringify(products))
+
+let orders=JSON.parse(localStorage.getItem("orders")||"[]")
+
+orders.push({
+
+product:products[i].name,
+price:products[i].price,
+player:player,
+time:new Date().toLocaleString()
+
+})
+
+localStorage.setItem("orders",JSON.stringify(orders))
+
+alert("تم إرسال الطلب")
+
+loadProducts()
+
+}
+
+loadProducts()
+
+</script>
+
+</body>
+</html>
